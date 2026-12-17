@@ -413,4 +413,19 @@ body[data-style] #ui #place #loc #site{flex:1;min-width:0;font-size:14px;line-he
  setTimeout(()=>clearInterval(poll),90000)
 })()
 </script>
+<script>
+(function(){
+ const quality=document.getElementById('quality')
+ const density=document.getElementById('density')
+ quality.selectedIndex=0
+ function setDetail(){density.value=quality.selectedIndex===0?'0.60':'0.86'}
+ quality.addEventListener('input',setDetail,true)
+ const init=setInterval(()=>{
+  if(!window.ready)return
+  clearInterval(init)
+  if(quality.selectedIndex===0){setDetail();density.dispatchEvent(new Event('input'))}
+ },150)
+ setTimeout(()=>clearInterval(init),120000)
+})()
+</script>
 <script>window.onerror=(m)=>{document.querySelector('#boot').hidden=false;document.querySelector('#status').textContent=m};</script><script src="./assets/urban.js"></script><script src="./assets/marine.js"></script><script src="./assets/payload.js"></script><script src="./assets/aerial.js"></script><script src="./assets/float.js"></script></body></html>
