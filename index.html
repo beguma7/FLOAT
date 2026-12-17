@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLOAT / Living Coast · Lower Manhattan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#193f46;color:#102c31;font:14px Arial,sans-serif;--paper:#fafaf5f5;--ink:#102c31;--accent:#ff5e39;--edge:rgba(16,44,49,.14);--shadow:0 3px 20px #07212b20;--pad:26px;overflow:hidden}
+button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{background:none;border:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;white-space:nowrap;border-radius:8px}
+button:hover,select:hover{background:#8daba932}button:active{transform:scale(.96)}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#view{position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#ui{pointer-events:none;position:fixed;inset:var(--pad);user-select:none}#ui>*{position:absolute;pointer-events:auto}
+.paper{background:var(--paper);box-shadow:var(--shadow);border-radius:13px;backdrop-filter:blur(12px)}
+.row{display:flex;align-items:center;gap:6px}.brand{top:0;left:0;display:flex;align-items:center;gap:13px;padding:11px 17px 11px 14px}
+#mark{width:46px;height:38px;stroke-width:2.3}.word{font-size:26px;font-weight:750;letter-spacing:3px;line-height:1}
+.subtitle{font-size:11px;letter-spacing:.25px;margin-top:4px}small,.mono{font:11px 'Courier New',monospace;letter-spacing:.55px;text-transform:uppercase}
+small{display:block;color:#537072}#modes{top:0;left:50%;transform:translateX(-50%);padding:5px;gap:2px}#modes button{height:39px;padding:0 16px;font-weight:600;font-size:13px}
+.on,button.on:hover{background:var(--ink);color:white}#tools{top:0;right:0;padding:5px;gap:1px}.icon{width:38px;height:39px}
+#nav{right:0;top:50%;transform:translateY(-50%);padding:4px;display:grid;gap:1px}
+hr{border:0;border-top:1px solid var(--edge);margin:5px}
+#place{bottom:0;left:0;padding:14px 16px;width:294px}
+#loc{font-size:20px;letter-spacing:-.5px;font-weight:600;justify-content:flex-start;padding:4px 0 6px;gap:10px}
+#coords{font-size:11px;color:#496569}#dot{display:inline-block;background:var(--accent);width:8px;height:8px;border-radius:100%;margin-right:7px}
+#points{left:0;bottom:110px;padding:7px;min-width:294px}#points button,.line{width:100%;justify-content:space-between;padding:10px 11px}
+#points b{font:11px monospace;margin-right:12px;opacity:.65}#points button{justify-content:flex-start}
+#mapBox{right:0;bottom:0;width:144px;padding:9px 9px 6px;overflow:hidden}
+#mini{display:block;width:126px;height:161px;cursor:crosshair}#mapBox small{font-size:10px}
+#helpbar{left:50%;transform:translateX(-50%);bottom:0;display:flex;padding:10px 16px;font-size:12px;gap:16px}
+#helpbar span{white-space:nowrap}#helpbar b{font-weight:600;margin-right:4px}
+#panel{right:0;top:60px;width:288px;max-height:calc(100% - 65px);padding:15px;overflow:auto;z-index:5;user-select:text}
+h2{font-size:17px;margin:0;letter-spacing:-.3px}h3{font-size:13px;margin:15px 0 6px}
+p{font-size:13px;line-height:1.5;margin:8px 0;color:#435d60}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:13px}
+input{accent-color:#116968;max-width:115px}select{padding:6px;background:#e1ebea;font-size:13px}
+.line{display:flex;align-items:center;background:#e2eae8;font-size:13px;font-weight:600;margin-top:8px}
+#lab{top:76px;left:0;padding:15px;width:233px}#lab label{margin-bottom:0}#lab h2{margin:7px 0}
+#boot{position:fixed;inset:0;background:#112e35;color:#e9f2ef;display:grid;place-content:center;gap:18px;text-align:center;z-index:99}#boot small{color:#acc4c5;max-width:380px;line-height:1.5}
+#restore{position:fixed;right:10px;top:10px;opacity:.17}#restore:hover{opacity:1}
+[hidden]{display:none!important}#stat{position:fixed;bottom:5px;left:5px;background:#102c31;color:white;padding:4px;font:11px monospace}
+@media(max-width:1020px){#helpbar{display:none}body{--pad:16px}#modes button{padding:0 11px}.brand{gap:6px;padding:9px}.subtitle{display:none}}
+@media(max-width:730px){body{--pad:10px}#modes{top:62px}#panel{top:118px;max-height:calc(100% - 120px)}#mapBox{display:none}#place{width:min(275px,calc(100vw - 82px));padding:10px 12px}#loc{font-size:17px}#points{bottom:90px;max-height:calc(100% - 210px);overflow:auto;min-width:256px}#lab{top:118px;width:213px;padding:10px}#nav{top:auto;transform:none;bottom:0}.word{font-size:20px}#mark{width:32px;height:30px}.brand{height:49px}#tools .icon{width:33px}}
+body{--pad:18px;--dim:#50625d;--btn:#e9eee9;--hot:#207463;--paper:#fbfbf5f2;--ink:#233530}
+#ui .paper{border:1px solid var(--edge);border-radius:11px}
+#ui small,#ui p,#ui #coords{color:var(--dim)}#ui select,#ui .line{background:var(--btn);color:inherit}
+#ui .line:hover{filter:brightness(.94)}
+#ui input{accent-color:var(--hot)}#ui .on{color:white}
+#ui #helpbar{display:none}#ui #place{bottom:auto;top:65px;width:232px;padding:9px 12px}
+#place #loc{font-size:15px;padding:2px 0 0}#place .icon{width:24px;height:31px}#place .row{gap:0;right:3px!important}#ui #points{top:125px;bottom:auto;z-index:8;min-width:235px;max-height:60vh;overflow:auto}
+#ui .brand{height:61px;width:232px}#ui #mapBox{width:185px;padding:10px}#ui #mini{width:163px;height:143px}
+#coords{font-size:10px;display:block;white-space:nowrap;letter-spacing:0;text-align:center}
+#readout,#extra,#ui #lab{top:125px;left:0;width:232px;font-size:12px;padding:12px}
+#readout{max-height:calc(100% - 133px);overflow:auto}
+#summ{justify-content:space-between;width:100%;font-size:11px}#values{margin:9px 0;border-top:1px solid var(--edge);padding-top:6px}
+.read{display:flex;justify-content:space-between;align-items:center;line-height:1.75;gap:4px}.read span{color:var(--dim)}.read b,#hour,#dayTop{font:600 11.5px Consolas,monospace}
+.tabs button,#switch button,.clockrow button,#years button{background:var(--btn);padding:7px 8px;font-size:12px;font-weight:600}
+.tabs{gap:4px}.tabs button{flex:1}#switch{right:0;top:62px;padding:4px}#switch .on,#years .on,.clockrow .on{background:var(--hot)}#ui #extra{width:295px;z-index:7;max-height:calc(100% - 130px);overflow:auto;padding:16px}
+#extra p,#selection p{font-size:12px;line-height:1.4}#extra .line{font-size:12px}
+#exitExtra,#dismiss{position:absolute;right:7px;top:7px;width:24px;height:24px;background:var(--btn)}
+#selection{top:111px;right:0;width:212px;padding:13px 23px 13px 13px;z-index:3;font-size:13px}
+#clockbar{bottom:0;left:50%;transform:translateX(-50%);width:clamp(426px,46vw,675px);padding:10px 16px}
+.clockrow,#ticks,#years{display:flex;align-items:center;justify-content:space-between}
+#years{padding-bottom:8px;border-bottom:1px solid var(--edge);margin-bottom:7px}
+#track{position:relative;margin:8px 0 0;height:20px}#hours{width:100%;max-width:none;margin:0;position:relative}#track span{height:8px;width:8px;transform:translateX(-50%);top:-3px;border-radius:50%;background:#ed9337;position:absolute;z-index:1;pointer-events:none}
+#track #dusk{background:#db6566}#hour{font-size:15px}#ticks{font-size:10px;letter-spacing:0;color:var(--dim)}#date{background:none;border:0;width:116px;font-size:12px}
+#labels{inset:0;pointer-events:none!important;overflow:hidden}
+#labels button{pointer-events:auto;font-size:11px;background:var(--paper);padding:5px 8px;position:absolute;border-radius:3px;border-left:3px solid var(--accent);box-shadow:0 1px 5px #0002}
+#aim{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:white;text-shadow:0 0 3px #000;font-size:21px}
+#annual{width:100%;background:var(--btn)}
+#ui #lab{top:auto;bottom:0;max-height:36vh;overflow:auto}#ui #lab h2{font-size:15px}
+#ui #lab .line{padding:7px;margin-top:6px}#ui #lab label{margin:6px 0}#ui #nav{top:46%}
+#ui.compact #values{display:none}#ui.compact .tabs{margin-top:6px}
+#ui.study #values{display:none}#ui.study .tabs{margin-top:7px}
+body[data-style=scan]{--ink:#163d4a;--dim:#9ac0ca;--paper:#081821ee;--edge:#50869299;--btn:#123241;--hot:#237a86;--accent:#87f4ec;color:#dcfaff;font-family:Consolas,monospace}
+body[data-style=scan] #ui .paper{border-radius:2px;background-image:linear-gradient(#79d2ea09 1px,transparent 1px),linear-gradient(90deg,#79d2ea09 1px,transparent 1px);background-size:16px 16px}
+body[data-style=scan] #ui button.on{box-shadow:inset 0 -2px #79ede1}body[data-style=scan] input{color-scheme:dark}
+body[data-style=collage]{--ink:#272164;--paper:#fcf5ffed;--btn:#e5d9ff;--hot:#c81480;--edge:#47358960;--dim:#5c4081;color:#26194e}
+body[data-style=collage] #ui .paper{border-radius:2px 16px 3px 3px;box-shadow:4px 4px #1ce4dfcc;border-top:3px solid #ec348b}
+body[data-style=collage] #ui .brand,body[data-style=collage] #ui #play{background:#effb50}body[data-style=collage] #readout{background:#f5e4ffef}body[data-style=collage] #mark{color:#eb1676}
+#ui button:focus-visible{outline:2px solid var(--accent)}#restore:not([hidden]){display:block!important;opacity:1;z-index:9999;pointer-events:auto;padding:8px;color:#eafff8;background:#112322;min-width:84px;height:38px;cursor:pointer}#ui #panel{z-index:9}
+@media(max-width:1030px){#ui #clockbar{width:400px;padding:8px}#ui #lab{width:197px}#ui #mapBox{width:160px}#ui #mini{width:138px}#ui #coords{font-size:9px}#ui #modes button{padding:0 9px}#ui .brand{width:180px}}
+@media(max-width:865px){#ui #modes{top:66px}#ui #place{top:120px;width:207px}#ui #points{top:180px}#ui #readout,#ui #extra{top:180px;max-height:calc(100% - 290px)}#ui #switch{top:120px}#ui #selection{top:165px}#ui #lab{bottom:109px}#ui #mapBox{display:block;bottom:110px}#ui #readout{width:209px}#ui #nav{top:41%;bottom:auto;transform:translateY(-50%)}}
+@media(max-width:620px){body{--pad:8px}#ui .brand{width:130px;height:50px}#ui #tools .icon{width:30px}#ui #modes{top:55px}#ui #clockbar{width:100%;max-width:460px}#ui #clockbar button,#ui #rate{padding:6px 4px;font-size:11px}#ui #date{width:98px;font-size:10px}#ui #hour{font-size:12px}#ui #mapBox{width:112px;padding:5px}#ui #mini{width:101px;height:90px}#ui #coords{font-size:8px;white-space:normal}#ui #nav{top:45%;right:0}#ui #selection{top:230px}#ui #readout{padding:8px}#ui #lab{bottom:124px}#ui #place{width:197px}#ui #switch button{padding:7px 5px}#ui #summ{font-size:10px}#ui #points{max-height:48vh}#ui #extra{width:min(290px,90vw)}#ui #tools{gap:0}#ui #values{max-height:26vh;overflow:auto}}
+@media(max-height:690px){#ui #nav,#ui #mapBox{display:none}#ui #readout{max-height:30vh}#ui #lab{max-height:28vh}}
+#legend{right:0;bottom:202px;padding:10px;font:11px Consolas,monospace;max-width:185px}#legend i,#category i{width:10px;height:10px;margin-right:5px;display:inline-block;border-radius:2px}
+#legend div{padding:2px 0}#legend small{margin-bottom:4px}#category label{margin:7px 0}#ui #extra select{max-width:150px}
+#ui #comparison{inset:calc(-1 * var(--pad));pointer-events:none;overflow:hidden}#divider{position:absolute;top:0;height:100%;width:12px;border-left:2px solid white;cursor:ew-resize;pointer-events:auto;touch-action:none}
+#divider:before{content:'↔';position:absolute;top:49%;left:-16px;color:white;background:#122936;border:1px solid white;border-radius:30px;font-size:20px;padding:3px 6px}
+#profile{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);width:min(440px,49vw);padding:8px}
+#profile canvas{width:100%;display:block}#ui #rate option,#ui select option{background:var(--paper)}
+#ui #keys{bottom:0;left:0;width:210px;font-size:11px;padding:10px;line-height:1.6}
+@media(max-width:1000px){#ui #keys,#ui #legend{display:none}#ui #extra{max-height:calc(100% - 270px)}}
+#ui .subtitle{font-size:10px;white-space:nowrap;letter-spacing:0}#ui .brand{gap:9px}#ui #legend{bottom:200px;right:54px;max-width:196px;line-height:1.36}#ui #selection{max-height:32vh;overflow:auto}#ui #panel{max-height:calc(100% - 115px)}#ui #extra{max-height:calc(100% - 140px)}
+#ui #values{line-height:1.36}#ui #profile{bottom:148px}
+@media(max-width:870px){#ui #extra{max-height:calc(100% - 290px)}}@media(max-width:620px){#ui #legend{display:none}#ui #nav{top:43%}#ui #keys{display:none}}
+#ui #extra{overflow-y:auto}#ui #legend{right:72px}#ui #keyHint{display:block}#ui #values{font-variant-numeric:tabular-nums} #ui .clockrow select{min-width:62px}
+body[data-style=model]{--paper:#fcfcf9f5;--hot:#171e22;--ink:#10191b;--dim:#344448;--accent:#c14e24;--edge:#252f3280;--btn:#e8ecea;color:#111a1c}
+body[data-style=scan]{--paper:#030a0ced;--hot:#11544b;--ink:#94ffdf;--accent:#8fffd7;--dim:#9abbb9;--edge:#a4eddb87;--btn:#12262a;color:#edfffb}
+body[data-style=collage]{--paper:#fcfcfff5;--hot:#203d9b;--ink:#132777;--dim:#314997;--accent:#ed234e;--edge:#234198b5;--btn:#e6edff;color:#11266a}
+body[data-style] #ui .paper{border-radius:0;border:1px solid var(--edge);box-shadow:0 2px 10px #091d2517}
+body[data-style] #ui .brand,body[data-style] #ui #readout{background-color:var(--paper)}
+body[data-style] #ui #mark{color:inherit;stroke-width:1.2}
+#ui .brand{flex-direction:row-reverse;justify-content:space-between;padding:8px 13px}
+#ui .word{font:500 34px/.93 Arial,sans-serif;letter-spacing:-1.8px}
+body[data-style=collage] #ui .word{font:normal 32px/.96 Georgia,serif;letter-spacing:-1px}
+body[data-style=scan] #ui .word{font:400 32px/.93 Consolas,monospace;letter-spacing:2px}
+#ui .subtitle{font:10px/1.4 Consolas,monospace;letter-spacing:.18px;text-transform:uppercase;margin-top:2px}
+#ui button,#ui input,#ui select{border-radius:1px}
+#ui #modes button,#ui .tabs button,#ui #switch button,#ui #keys button{font:600 11px Consolas,monospace;letter-spacing:.5px;text-transform:uppercase}
+#ui #modes{gap:1px;padding:3px}#ui #modes button{height:33px}
+#ui #modes button.on,#ui #switch button.on,#ui #play{background:var(--hot);color:white}
+body[data-style=scan] #ui #modes button.on,body[data-style=scan] #ui #play{background:#98ffdf;color:#041720}
+#ui #place{padding:8px 12px}#ui #loc{font:500 17px/1.1 Arial;letter-spacing:-.55px}
+#ui .read{font:11px/1.75 Consolas,monospace;border-bottom:1px solid #829e992a}
+#ui #legend,#ui #keys,#ui #coords,#ui #meaning{font:11px/1.38 Consolas,monospace}
+#ui #keys .row{margin-top:6px}#ui #mapBox{padding-top:8px}
+#ui #labels button{font:10px/1.2 Consolas,monospace;text-transform:uppercase;letter-spacing:.2px;border:1px solid var(--edge);border-radius:0;padding:4px 6px;transform:translate(33px,-25px);box-shadow:none}
+#ui #labels button:before{content:"";position:absolute;top:100%;left:-31px;width:31px;height:1px;background:currentColor;transform-origin:100% 0;transform:rotate(-41deg);filter:drop-shadow(0 1px 0 #ffffffa8)}
+#ui #labels button:after{content:"";position:absolute;width:5px;height:5px;background:currentColor;top:calc(100% + 17px);left:-27px;border:1px solid var(--paper);box-shadow:0 0 0 1px currentColor}
+#ui #legend small,#ui #summ,#ui #mapBox .row{font:600 11px/1.4 Consolas,monospace;letter-spacing:.35px}
+#ui #legend small{border-bottom:1px solid var(--edge);padding-bottom:4px;margin-bottom:5px;color:inherit}
+#ui #clockbar{padding:9px 13px}#ui #clockbar #hour{font-size:15px}#ui #clockbar #track span{width:3px;height:7px;border-radius:0}
+#ui #nav,#ui #tools{padding:3px}#ui #nav .icon,#ui #tools .icon{width:33px;height:33px}
+body[data-style=collage] #ui .brand,body[data-style=collage] #ui #mapBox{border-top:4px solid var(--hot)}
+#stat{background:#071217ed;color:#aff3d4;bottom:2px;left:50%;transform:translateX(-50%);font:10px/1.2 Consolas,monospace;white-space:nowrap;z-index:10}
+#ui #legend{max-height:32vh;overflow:auto}
+@media(min-width:1020px){#ui #readout{max-height:calc(100% - 241px)}}
+@media(max-width:620px){#ui #readout{width:184px}#ui .word,body[data-style] #ui .word{font-size:23px}#ui #mark{width:28px}#ui #tools .icon{width:28px}#ui #modes button{height:30px}#ui #place{top:102px}#ui #switch{top:102px}#ui #readout,#ui #extra{top:164px}#ui #clockbar{padding:6px}#ui #labels{display:none}#ui .clockrow{gap:3px}#ui .clockrow select{min-width:48px}}
+@media(max-width:620px){#ui #readout{width:196px;max-height:36vh}#ui #clockbar #hour{font-size:12px}#ui #clockbar #date{width:93px}#ui .brand{gap:4px}#ui #lab{left:0;top:auto;max-height:35vh;overflow:auto}#ui #tools{gap:1px}#ui #tools .icon{width:26px}#ui #nav{top:49%}}
+#ui .twos,#ui .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}#ui .tabs{grid-template-columns:1.26fr 1fr 1fr}
+#ui .twos button,#ui .axis button,#ui #climateToggle{background:var(--btn);padding:7px 3px;font:11px Consolas,monospace}#ui .twos button:hover,#ui .axis button:hover{background:var(--hot);color:white}
+#ui .tabs button{padding:7px 1px;font-size:10px}#ui #extra{width:min(322px,86vw);max-height:calc(100% - 142px);scrollbar-width:thin}#ui #extra section{padding-top:4px}
+#ui #extra #exitExtra{position:sticky;float:right;top:0;background:var(--btn);z-index:2}
+#ui #years{flex-wrap:wrap;gap:2px}#ui #years button{font-size:10px;padding:4px}#ui #years button.on{color:white}#ui .scen,#ui .axis,#waterKey{font:11px Consolas,monospace;justify-content:space-between}#ui .scen{margin-bottom:6px;border-bottom:1px solid var(--edge);padding-bottom:4px}#ui .axis{margin:7px 0}#ui .axis input{flex:1;max-width:none}#ui #waterKey{padding:6px;top:55px;left:50%;transform:translateX(-50%);white-space:nowrap}#ui #waterKey i{display:inline-block;width:9px;height:9px;margin:0 4px}#ui input[type=number]{width:72px}#ui #extra label{gap:4px}#ui #extra label input[type=range]{max-width:119px}#ui #profile{bottom:205px}
+@media(max-width:865px){#ui #waterKey{top:auto;bottom:141px;font-size:9px}#ui #extra{max-height:calc(100% - 312px)}#ui .scen{font-size:10px}#ui #clockbar{max-width:100%}}
+#ui .twos button:disabled{opacity:.4}#ui #index i{display:inline-block;width:8px;height:8px;border:1px solid #38406f;vertical-align:baseline;margin-right:6px}
+#ui #worldCard select{max-width:100%;width:100%}#ui #worldCard h3{margin-top:12px}
+#ui #instrument,#ui #missionBox{right:60px;top:118px;width:223px;padding:12px;font:12px/1.36 Consolas,monospace;z-index:5}
+#ui #instrument b,#ui #missionBox b{display:block;font:21px/1.1 Arial,sans-serif;letter-spacing:-.8px;margin:5px 0}
+#ui #missionBox{top:122px;left:245px;right:auto}#ui #missionBox b{font-size:16px}
+#ui #instrument p,#ui #missionBox p{margin:7px 0}#reading,#summaryNow{font-size:11px;margin-bottom:7px}
+#ui #hover{pointer-events:none;padding:5px 8px;background:#111048;color:white;z-index:8;font:11px Consolas,monospace}
+#ui.post #values{display:none}#ui.post #readout .tabs{margin-top:6px}#ui.post #legend{font-size:10px;max-width:170px}#ui.post #labels{opacity:.78}
+#ui #instrument:not([hidden])~#legend{display:none}
+@media(max-width:840px){#ui #instrument,#ui #missionBox{right:0;left:auto;top:258px;max-height:34vh;overflow:auto;width:180px}}
+body[data-style=collage] #ui #clockbar #play{background:#1e41a0;color:white}
+#ui:has(#instrument:not([hidden])) #legend{display:none}#ui:has(#missionBox:not([hidden])) #waterKey{display:none}
+</style><style>
+body[data-style=model]{--paper:#fcfbf4f5;--ink:#354d3d;--hot:#446551;--edge:#87978b91;--btn:#e5ecdf;--accent:#b64924;--dim:#657569;color:var(--ink)}
+body[data-style=model] #ui .paper{border:1px solid #77877b9c;box-shadow:0 3px 12px #364c4012;border-radius:4px}
+body[data-style=model] #ui :is(button,select){border-radius:2px}
+body[data-style=model] #ui :is(#site,#brand strong,h2){font-family:Georgia,serif;font-weight:400;letter-spacing:-.015em}
+body[data-style=model] #ui #site{font-size:18px}
+body[data-style=model] #ui :is(#readout,#panel,#extra,#timeline,label,button){font-family:Arial,sans-serif}
+body[data-style=model] #ui input{accent-color:#60806c}
+body:not([data-style=model]) #elevationView{display:none}
+#sunChart{display:none}
+body[data-style=model] #ui #values:not([hidden])+#sunChart{display:block;height:29px;margin:2px 0 6px}
+#sunChart svg{width:100%;height:29px;display:block}
+@media(max-height:810px),(max-width:950px){body[data-style=model] #ui #sunChart{display:none!important}}
+#pigments{display:flex;gap:2px;margin:7px 0 5px}#pigments span{height:26px;flex:1;border:1px solid #0001}
+body[data-style=model] #clayOpts p{font:12px/1.38 Arial;color:#516358}
+body[data-style=model] #ui .on{color:#fff;background:#446551}
+@media(min-width:1100px) and (min-height:740px){
+body[data-style=model] #ui #profile{bottom:118px;left:calc(50% - 210px);transform:none;width:420px}}
+</style><style>
+body[data-style=scan] #ui #selection{width:260px;max-height:min(49vh,470px);padding:13px 13px 14px;scrollbar-width:thin}
+body[data-style=scan] #detail .quick{display:flex;gap:4px;flex-wrap:wrap;margin:9px 0}
+body[data-style=scan] #detail .quick button{font-size:10px;padding:6px}
+body[data-style=scan] #ui #detail p,body[data-style=scan] #ui #storageNote{font:11px/1.5 Consolas,monospace}
+body[data-style=scan] #ui #detail b{display:block;margin-right:19px}
+body[data-style=scan] #ui #scanOpts .line{margin:5px 0 7px;width:100%}
+@media(max-width:720px){body[data-style=scan] #ui #selection{max-height:30vh;max-width:64vw}}
+</style><style>body[data-style=scan] #aim{opacity:.16} body[data-style=scan] #ui{--cyan:#e8e3b6}</style><style>
+body[data-style=prism]{--ink:#d9fff4;--dim:#a9beb9;--paper:#080d10ef;--edge:#637673;--btn:#182221;--hot:#cd483f;--accent:#ffd5c8;color:#edfffb}
+body[data-style=prism] #ui .paper{border-radius:2px}
+body[data-style=prism] #ui #modes button.on,body[data-style=prism] #ui #play{background:#edeee6;color:#201414;box-shadow:inset 0 -3px #fa513c}
+body[data-style=prism] #ui #scanChoice,body[data-style=prism] #ui #boardingStudy{display:none}
+@media(max-width:1040px){#ui #modes button{padding:0 8px}}
+@media(max-width:480px){#ui #modes{width:100%;max-width:360px}#ui #modes button{flex:1;padding:0 2px;gap:4px;font-size:10px}#ui #modes svg{width:14px;height:14px}}
+</style><style>/* pixel */
+body[data-style=collage]{--paper:#030506f7;--hot:#194b92;--ink:#fff;--dim:#cbced5;--accent:#ffba19;--edge:#424854;--btn:#10141b;color:#fff}
+body[data-style=collage] #ui .paper,body[data-style=collage] #ui #readout,body[data-style=collage] #ui .brand{background:var(--paper);border:1px solid var(--edge);box-shadow:none;border-radius:0}
+body[data-style=collage] #ui .word{font:bold 30px/1 monospace;letter-spacing:-1.5px}
+body[data-style=collage] #ui #mark{color:#ffba19}
+body[data-style=collage] #ui #modes button.on,body[data-style=collage] #ui #clockbar #play{background:#ffb918;color:#030506}
+body[data-style=collage] #ui .brand{border-left:4px solid #ce0905}
+body[data-style=collage] #ui #legend i{border-radius:0}
+</style><style>
+#ui #siteOverlay{position:fixed;left:0;top:0;width:321px;height:361px;transform-origin:0 0;pointer-events:none;opacity:.81;image-rendering:pixelated}
+#siteCard select{display:block;width:100%;padding:6px;margin:7px 0}
+#siteCard #grid1{display:block;width:100%;height:auto;cursor:crosshair;image-rendering:pixelated}
+#siteCard #siteProbe{font-size:11px;line-height:1.45;min-height:41px;margin:6px 0;color:var(--ink);background:var(--btn);padding:5px 7px}
+#siteCard #gridExplain{font-weight:bold;color:var(--ink)}
+#ui #extra:has(#siteCard:not([hidden])){width:min(312px,92vw)}
+#siteCard .read{font-size:11px}
+</style><style>
+body[data-style] #ui #selection:has(.climate){
+ right:55px;top:104px;max-height:calc(100dvh - 228px);width:min(316px,calc(100vw - 90px));padding:14px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;z-index:9;box-sizing:border-box;backdrop-filter:blur(15px);font:13px/1.3 Arial,sans-serif;--tint:#16735e
+}
+body[data-style=scan] #ui #selection:has(.climate),body[data-style=prism] #ui #selection:has(.climate){--tint:#83f0d7}
+body[data-style=collage] #ui #selection:has(.climate){--tint:currentColor}
+#ui #selection:has(.climate) #dismiss{position:sticky;float:right;right:0;top:0;z-index:2;margin:-4px -4px 0 0;background:var(--btn)}
+#ui #selection:has(.climate) #detail>b{font-size:16px;line-height:20px;display:block}
+#ui #selection:has(.climate) #detail>p{font:11px/1.55 Consolas,monospace;margin:4px 0 0}
+#ui:has(#selection:not([hidden]) .climate) :is(#mapBox,#legend){visibility:hidden}
+#ui #selection .climate{font:12px/1.32 Arial,sans-serif;letter-spacing:0;text-transform:none}
+#ui .climate .weatherTop,#ui .climate .weatherValue,#ui .climate .ticks{display:flex;justify-content:space-between;align-items:center}
+#ui .climate .weatherTop{margin:12px 0 6px;border-top:1px solid var(--edge);padding-top:10px;text-transform:uppercase;letter-spacing:1.4px;font: bold 11px Consolas,monospace}
+#ui .climate time{font:11px Consolas,monospace;letter-spacing:0}
+#ui .climate .weatherChart{padding:10px 10px 9px;border:1px solid var(--edge);background:color-mix(in srgb,var(--btn) 55%,transparent)}
+#ui .climate .weatherValue{font-weight:bold;font-size:13px}
+#ui .climate .weatherValue strong{color:var(--tint);font-size:18px;letter-spacing:-.5px}
+#ui .climate .plot{height:58px;position:relative;margin:5px 0 0;color:var(--tint)}
+#ui .climate .plot svg{display:block;width:100%;height:100%;overflow:visible}
+#ui #selection .climate .plot input{display:block;touch-action:none;cursor:ew-resize;opacity:0;max-width:none!important;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+#ui .climate .plot:focus-within{outline:1px dashed currentColor}
+#ui .climate .ticks{font:10px Consolas,monospace;opacity:.76}
+#ui .climate .range{font:11px Consolas,monospace;margin:6px 0 3px;white-space:pre-wrap}
+#ui .climate .weatherNote{font-size:11px;opacity:.83;line-height:1.35}
+#ui .climate .metrics{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+#ui #selection .climate button{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;padding:7px 6px;font:12px Arial,sans-serif;letter-spacing:0;text-transform:none;color:inherit;border:1px solid transparent;background:var(--btn);margin:0;min-width:0;height:auto;cursor:pointer}
+#ui #selection .climate button strong{font: bold 11px Consolas,monospace;white-space:nowrap;letter-spacing:-.35px}
+#ui #selection .climate button:hover,#ui #selection .climate button[aria-pressed=true]{border-color:var(--tint);color:var(--tint);background:color-mix(in srgb,var(--tint) 10%,transparent)}
+#ui #selection .climate .replay{margin-top:5px;text-decoration:underline}
+#ui #selection .climate .replay[hidden]{display:none}
+#ui #selection .climate .nearby{font-size:11px;margin:7px 0}
+#ui #selection .climate .nearby span:first-child{font-weight:bold}
+#ui .climate .context{border-block:1px solid var(--edge);padding:7px 0}
+#ui .climate .context summary{font-weight:bold;cursor:pointer}
+#ui .climate .weatherRow{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:2px;font-size:11px;margin:7px 0}
+#ui .climate .weatherRow>*:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){body[data-style] #ui #selection:has(.climate){top:auto;bottom:118px;right:0;max-height:min(52dvh,calc(100dvh - 202px));width:min(320px,92vw);padding:11px}}
+@media(max-height:550px){body[data-style] #ui #selection:has(.climate){top:56px;bottom:auto;max-height:calc(100dvh - 112px)}}
+
+</style>
+<style>
+#ui #selection .climate .mapToggle{margin-top:7px;font-weight:bold;justify-content:center;letter-spacing:.4px;color:var(--tint)}
+.mapLegend{font:11px/1.35 Arial,sans-serif;padding:1px 0 3px}
+.measureBar{height:5px;margin:6px 0 2px}.measureKey{display:flex;justify-content:space-between;font:10px Consolas,monospace;margin-bottom:4px}
+</style><style>
+#netLabels{position:fixed;inset:0;pointer-events:none}
+#ui #netLabels button{position:absolute;transform:translate(-30%,-100%);background:#123630;color:#ecf7eb;border-left:4px solid #f88758;pointer-events:auto;padding:7px 9px;white-space:nowrap;font-size:11px}
+#ui #netLabels button:hover{background:#9d502e}
+</style><style>#netSection svg{max-height:48vh}#ui #projectCard #labNumbers .read:nth-child(n+5){display:none}#ui #projectCard select{max-width:100%}#ui #projectCard button:disabled{opacity:.46}</style><style>#ui #modes{display:flex;flex-wrap:wrap;width:auto}#ui #temporal,#ui #liveHistory{margin:7px 0;padding:7px;border:1px solid var(--edge);font:11px/1.52 monospace}#ui #temporal summary{cursor:pointer;font-weight:bold;text-transform:uppercase}#ui #temporal select{width:100%;margin:5px 0}#ui #temporal input[type=range]{margin:1px 0 5px}#ui #temporal label{display:flex;justify-content:space-between}#ui #temporal button{padding:5px}#ui #liveHistory{font-size:10px}#ui #quest[hidden]{display:none}</style><style>#ui #prism[hidden]{display:none}#ui #rate{width:94px;font-size:11px}#ui #mapBox{width:174px;max-width:30vw}#ui #mini{width:100%;height:auto;aspect-ratio:163/143;display:block}#ui #studio{position:absolute;z-index:80;top:56px;left:50%;transform:translateX(-50%);max-height:68vh;overflow:auto;max-width:92vw;font:11px/1.5 monospace;padding:7px 11px;pointer-events:auto}#studio summary{cursor:pointer;font-weight:bold;letter-spacing:.05em}#ui #studio[open]{width:340px}#ui #studio details{border-top:1px solid var(--edge);margin-top:6px;padding-top:6px}#ui #studio button,#ui #studio select,#ui #studio input{margin:2px 1px;font-size:11px;padding:4px;max-width:100%}#ui #studio select{max-width:155px}#ui #studio label{display:flex;align-items:center;justify-content:space-between}#ui #studio input[type=range]{width:95%}#ui #studio output{display:block;color:var(--accent);max-width:310px}#ui #studio #liveHistory{font-size:11px}#ui #studio #timeControls input{display:block}#ui #studio[open] summary{margin-bottom:4px}@media(max-width:760px){#ui #studio{top:94px}} </style><style>#ui #collage[hidden]{display:none}#ui #studio{top:62px;min-width:190px;max-width:min(350px,85vw);box-shadow:0 3px 14px #0001}#ui #headline{text-align:center;font-size:10px;letter-spacing:.03em}#ui #studio[open]{max-height:calc(100% - 145px)}#ui #studio details:not([open]){padding-bottom:1px}#ui #studio [hidden]{display:none!important}#ui #studio .buttons{display:flex;flex-wrap:wrap}#ui #studio #caps{max-width:300px;white-space:normal}#ui #studio #liveHistory{border:0;padding:0;margin:4px 0}#ui #studio button.on{background:var(--accent)}#ui.accessible .paper{background:#081a20!important;color:#fff!important;--ink:white;--dim:#c0dedf;--edge:#709298;--btn:#224249}#ui.bigUI :is(button,select,label,summary,small,p){font-size:14px!important}#ui #selection{max-height:58vh;overflow:auto}#ui #studio:not([open]){padding:5px 9px}#ui #headline small{display:block;font-size:9px;font-weight:400;margin-top:2px}#ui #mapBox{width:184px}#ui #readout{max-width:210px}#ui #studio label input[type=range]{max-width:145px}#ui #studio #timeControls input[type=range]{max-width:none}@media(max-width:760px){#ui #studio{top:94px}#ui #mapBox{max-width:29vw}#ui #headline small{display:none}}</style><style>#ui #studio[open]{max-height:calc(100vh - 222px);overflow:auto;z-index:150;scrollbar-width:thin}#ui #studio select{width:auto;max-width:154px;display:inline-block}#ui #studio summary{line-height:1.5}#ui #studio button{width:auto;display:inline-block;min-height:23px}#ui #studio #options{display:flex;justify-content:space-between}#ui #studio label{line-height:1.45}#ui #studio #headline{font-size:11px}#ui #modes #quest[hidden]{display:none}</style><style>#ui:has(#studio[open]) #clockbar{display:none}#ui #studio[open]{max-height:calc(100vh - 98px)}#ui #studio #headline{white-space:normal}#ui #detail button{margin:3px 4px 0 0;padding:4px}#ui #studio #recordSet{max-width:100%}#ui #mapBox{box-sizing:border-box}#ui #rate{min-width:82px;padding:3px}@media(max-width:760px){#ui #studio[open]{max-height:calc(100vh - 130px)}}</style><style>#ui #modes{flex-wrap:nowrap!important;white-space:nowrap}#ui #modes button{padding:0 10px}#ui #modes #quest{font-weight:bold}#ui #modes #listen[aria-pressed=true]{background:#376454;color:white}@media(max-width:960px){#ui #modes button{padding:0 5px;font-size:10px}}@media(max-width:570px){#ui #modes svg{display:none}#ui #modes{max-width:96vw}#ui #modes button{padding:0 4px;font-size:9px}}</style><style>
+body[data-style] #ui .brand{justify-content:flex-start;flex-direction:row;padding:8px 12px;align-items:center}
+body[data-style] #ui .brand .word{font:500 17px/1 Arial,sans-serif;letter-spacing:-.6px}
+body[data-style] #ui .brand .subtitle{margin-top:5px}
+body[data-style] #ui #place{height:56px;padding:6px 9px 5px 11px}
+body[data-style] #ui #place .row{top:1px!important}
+body[data-style] #ui #place .row button{height:20px;width:22px}
+body[data-style] #ui #place small{max-width:calc(100% - 39px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:9px;line-height:11px}
+body[data-style] #ui #place #loc{display:flex;justify-content:space-between;align-items:center;width:100%;gap:3px;height:31px;min-height:0;padding:1px 0;text-align:left;white-space:normal}
+body[data-style] #ui #place #loc #site{flex:1;min-width:0;font-size:14px;line-height:14px;letter-spacing:-.2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#loc span[data-i]{flex:none}
+@media(max-width:620px){body[data-style] #ui .brand .word{font-size:12px}}
+</style><style>
+#ui #viewRail{display:flex;flex-wrap:wrap;justify-content:center;position:absolute;top:45px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 530px);gap:1px;padding:3px;pointer-events:auto}
+#ui #viewRail button{font:11px/1.2 Consolas,monospace;min-height:23px;padding:3px 7px}
+#ui #viewRail button.on{background:var(--hot);color:var(--paper)}
+#ui #studio{top:calc(51px + var(--railH,54px))}
+#ui #studio[open]{max-height:calc(100vh - 154px)}
+@media(max-width:960px){#ui #viewRail{max-width:calc(100vw - 436px)}#ui #viewRail button{padding:3px 4px;font-size:10px}}
+@media(max-width:865px){#ui #viewRail{top:105px;max-width:95vw;flex-wrap:nowrap;overflow:auto;justify-content:flex-start}#ui #studio{top:142px}#ui #place,#ui #switch{top:192px}#ui #readout,#ui #extra{top:252px}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Orbit the supplied Manhattan model"></canvas>
+<div id="boot"><div class="word">FLOAT</div><small id="status">Reading the Manhattan meshes…</small></div>
+<div id="ui" hidden><canvas width="321" height="361" id="siteOverlay" hidden></canvas><div id="comparison" hidden><canvas id="before"></canvas><div id="divider"></div></div><div class="paper" id="profile" hidden><canvas width="820" height="190" id="profilePlot"></canvas></div><div id="waterKey" hidden class="paper">Depth m <i style="background:#86f6fe"></i>0–0.30 <i style="background:#ffe12c"></i>0.30–0.91 <i style="background:#ff821a"></i>0.91–1.83 <i style="background:#a90924"></i>&gt;1.83</div><div id="keys" class="paper"><span id="keyHint">Drag to orbit · Scroll to zoom<br>Click to probe · H to hide controls</span></div><div id="readout" class="paper">
+<button title="Expand or collapse station summary" id="summ"><small>NEW YORK · <span id="timeTop"></span></small><span id="dayTop"></span></button>
+<div id="values"></div><div id="sunChart"></div><div class="row tabs"><button id="sim">Simulate</button><button id="flood">Flood</button><button id="weather">Day</button><button id="pro">FLOAT</button><button id="cityTab">City</button><button id="worldTab">World</button></div></div>
+<div id="extra" hidden class="paper"><button id="exitExtra">✕</button><section id="simCard" hidden><h2>Simulate</h2><p>Choose a run. The city clock, climate and project year can play independently.</p><div class="twos" id="runs"></div><button class="line" id="halt">Pause all</button>
+<label>Sea-rise track<select id="curve"><option>Primary</option><option>Lower</option><option>High</option><option>Legacy FiDi</option><option>Manual</option></select></label>
+<p>NPCC4 · 10th / midrange midpoint / 90th. Linear between horizons, zero reference at 2026 for this experiment. Legacy uses only FiDi–Seaport. Storm runs add a hypothetical 2 m to high tide.</p>
+<label>Age follows climate<input type="checkbox" id="linkAge"></label><p>Nearest earlier study stage since 2026.</p>
+<h3>Presentation · viewport only</h3><button class="line" id="still">Save PNG</button><div id="capture"><label>Video<select id="take"><option>Manual</option><option>Day</option><option>Storm</option><option>Climate</option><option>FLOAT</option></select></label><label>Orbit during run<input type="checkbox" id="tour"></label><button id="record" class="line">Record view</button></div></section><section id="climateCard" hidden><h2>Day · New York</h2><div id="times" class="twos"></div><div id="history"></div><h3>Ferry service</h3><button class="line" id="ferryDay">Ferry timetable · 14 Dec 2026</button><p id="ships"></p><h3>Central Park · monthly mean °C</h3><canvas id="annual" width="520" height="164"></canvas>
+<label>Weather source<select id="sourceMet"><option value="auto">Auto</option><option value="JRB">JRB · Heliport</option><option value="NYC">NYC · Central Park</option></select></label>
+<p id="stationArchive"></p><h3>NASA POWER · daily</h3><p id="solarArchive"></p><p>Local solar date · regional values. IEM / Iowa State hourly reports cover 2015–24. Auto uses the original July archive on 1 July 2024 and JRB then NYC on other dates.</p><p>A · NOAA 1991–2020 normals. The Battery provides 6-minute air, water and total level observations for 1 July 2024 EDT. Humidity requires the original Central Park series. Missing readings remain blank.</p><button class="line" id="archive">Replay 1 July 2024 ↗</button><label>Weather<select id="rain"><option>Clear</option><option>Light rain</option><option>Downpour</option><option selected>Archive</option><option>Snow</option><option>Partly cloudy</option><option>Overcast</option><option>Storm</option><option>Fog</option><option>Haze</option></select></label><p>Archive uses Open-Meteo where available, then the selected station’s one-hour accumulation as a visual rate. Manual weather D. Wet roads and reduced visibility are illustrative. No drainage capacity.</p></section>
+<section id="floodCard" hidden><h2>Water &amp; access</h2>
+<div class="row"><button id="replay" class="line">Sandy · 29 Oct 2012</button><button class="line" id="resetDay">July 2024</button></div>
+<label>NYC floodplain<select id="future"><option value="">Off</option></select></label><p id="mapInfo">DCP · independent map of annual chance storm extent. No added sea rise.</p><p>Static connected screen · NAVD88</p>
+<label>Tide<select id="tide"><option value="-.063">Mean sea level</option><option value="-.846">MLLW · low</option><option value=".695">MHHW · high</option><option value="manual">Manual level</option><option value="cyc">Cycle · C</option><option value="pred">Predicted · C</option><option selected value="obs">Observed total · A</option></select></label>
+<label>Sea rise<input type="range" id="rise" min="0" max="2" step=".001" value="0"></label>
+<label>Storm<select id="storm"><option value="0">None</option><option value="1">+1 m · D</option><option value="2">+2 m · D</option><option value="sandy">Sandy peak · A</option></select></label>
+<div class="twos"><button id="astro">NOAA tide</button><button id="sandyRun">Play Sandy</button><button id="waterUp">To target ↑</button><button id="waterDown">Recede ↓</button><button id="waterPause">Pause</button><button id="waterReset">Reset MSL</button><button id="onePct">1% map</button></div>
+<label>Overlay<select id="overlay"><option>Depth</option><option selected>Water</option><option>Exposure</option><option>Comparison</option></select></label><p id="compareText" hidden></p>
+<label>Total <b id="waterValue"></b><input type="range" id="absolute" min="-1.5" max="5.5" step=".001" value="-.063"></label>
+<label>Target m D<input type="number" min="-1.5" max="4.8" step=".05" value="3.4" id="targetH"></label>
+<label>Speed m/s D<input type="range" id="waterSpeed" min=".05" max=".8" step=".05" value=".2"></label>
+<label>Allow to 8 m · D<input id="experiment" type="checkbox"></label>
+<p id="component"></p><label>Surge m D<input id="surge" type="range" max="2" min="0" value="0" step=".001"></label>
+<label>Opacity<input type="range" id="alpha" min=".12" max="1" step=".05" value="1"></label>
+<label>Waves D<input id="wave" type="range" min="0" max="2" step=".05" value="1"></label>
+<label>Reflection D<input id="reflect" type="range" min="0" max="1" step=".05" value="1"></label>
+<button class="line" id="floodSite">Seaport · 1 m map ↗</button><h3>Exposure · C / 5 m</h3><div id="risk"></div><p>Wet cell intersections, not interior flooding. CSO surroundings use 15 m. Exposure outlines are magenta. Static connectivity only. No hydraulic model.</p><div id="waterData"></div><label>Show inundation<input id="wet" type="checkbox" checked></label>
+<p>5 m land cells · USGS 3DEP × model shoreline. Tap ground for depth. Water shows connected flooding with illustrative ripples. Select Depth for colour bands. Defences, culverts, waves and drains unresolved. No FLOAT benefit applied.</p>
+<p>NYC projection increments are sensitivity tests. Sandy uses the historical total and overrides all offsets.</p><button class="line" id="toChart">Chart &amp; defence context ↗</button></section>
+<section id="siteCard" hidden>
+<h2>Seaport / 01</h2>
+<div class="read"><span>1 m grid</span><b id="siteValue"></b></div>
+<select id="gridLayer" aria-label="Site map layer"><option>Elevation · NOAA 2017</option><option selected>Connected flooding</option><option>Shelter index</option><option>Exclusions &amp; access</option><option>Wind · 270° simulation</option></select>
+<canvas width="321" height="361" id="grid1" title="Click a cell to inspect"></canvas>
+<div id="siteProbe"></div>
+<div class="read"><span>Wet</span><b id="connected1"></b></div>
+<div class="read"><span>In footprints</span><b id="overlap1"></b></div>
+<select id="siteLevel" aria-label="Apply a supplied water level"><option value="">Apply a water level…</option><option value="-.844">Low water · −0.844 m</option><option value="-.061">Mean sea level · −0.061 m</option><option value=".695">High water · +0.695 m</option><option value="3.435">Sandy scenario · +3.435 m</option><option value="4.206">2050s scenario · +4.206 m</option><option value="5.349">2100 scenario · +5.349 m</option></select>
+<label>Trace land on city<input id="trace1" type="checkbox"></label>
+<p id="gridExplain"></p>
+<p>Tap a cell for values. The plan follows the city water level. It covers 69,615 m² of land using a static four-neighbour connection to water. Footprint overlap gives no interior depth.</p>
+<p>Registration is approximate. City flood totals use the separate 5 m grid. Scenario levels replace all offsets. The Sandy replay uses the separate gauge record.</p>
+<p>NOAA 2017 · FLOAT grids · © OpenStreetMap contributors. Exclusions include a 25 m ferry line buffer and 3 m structure buffer. White dots indicate signals, gold indicates a bike station. Shelter and wind are screening models.</p>
+<button id="siteBack" class="line">Back to the design study</button>
+</section>
+<section id="projectCard" hidden><style>
+#ui #extra:has(#projectCard:not([hidden])){width:min(330px,89vw);max-height:calc(100% - 125px);top:60px;left:0}
+#projectCard .abc{display:flex;gap:4px;margin:7px 0}
+#projectCard .abc button{flex:1;padding:8px 3px;font:600 11px/1.15 Arial}
+#projectCard button.on{background:var(--hot);color:white}
+#projectCard summary{font:600 12px/1.3 Arial;cursor:pointer;padding:10px 0}
+#projectCard details{border-top:1px solid var(--edge)}
+#projectCard #labCond{display:block;width:100%;padding:6px;font-size:12px}
+#projectCard #labNumbers{margin:7px 0;line-height:1.5}
+#projectCard #labTitle{font:500 18px/1.1 Georgia,serif}
+#projectCard #labHyp{margin:5px 0}
+#projectCard #labNumbers .read{font-size:11px}#projectCard b{font-variant-numeric:tabular-nums}
+#projectCard #labStage{margin:8px 0;font-size:11px}
+#projectCard input[type=range]{max-width:114px}
+#projectCard .labkey{display:flex;gap:10px;flex-wrap:wrap;font-size:10px}
+#projectCard .labkey span:before{content:'';display:inline-block;width:9px;height:9px;margin-right:4px;background:var(--dot)}
+@media(max-width:865px){#ui #extra:has(#projectCard:not([hidden])){top:160px;max-height:calc(100% - 270px)}}
+</style>
+<h2>Accretive coastal network</h2><small>FLOAT / LOWER MANHATTAN</small>
+<select aria-label="Territory" id="netSites"></select><details><summary>Design assumptions</summary><select id="stress" aria-label="Environmental conditions"><option value="0">Accretion · favourable</option><option value="1">Adaptation · constrained</option><option value="2">Retreat · adverse</option></select>
+<select id="lead" aria-label="Growth strategy"><option>Integrated</option><option>Habitat-led</option><option>Sediment-led</option><option>Infrastructure-led</option></select></details>
+<small>HYPOTHETICAL · IN-WATER TRIALS</small>
+<div class="abc"><button data-focus="all">All five</button><button data-focus="field">Offshore</button><button data-focus="site" id="labFrame">Site</button><button data-focus="bed">Marsh</button><button id="labWalk">Walk</button></div>
+<div class="abc"><button data-focus="detail" id="labClose">Pores</button><button data-focus="court" id="court">Tidal court</button><button id="inside">Enter</button><button data-focus="well" id="well">Well</button><button data-focus="tank" id="tankView">Tank</button><button data-focus="raft" id="raftView">Raft</button><button id="labBase">Hide design</button></div>
+<div class="abc" style="margin-top:5px"><button id="walkBeds">Walk offshore ↗</button><button id="dryWalk">Walk dry beds</button></div><div id="labAge"></div><select id="labCond" aria-label="Water scenario"><option value="0">July archive</option><option value="1">Low tide · −0.846 m</option><option value="2">High tide · +0.695 m</option><option value="3">Storm test · +3.438 m</option><option value="4">High tide + 25 mm/h rain</option></select><div id="labStage"></div>
+<div id="labNumbers"></div><details><summary>Site notes</summary><p id="netNote"></p></details>
+<details><summary>How the coast grows</summary><p>Five pilot stations. Colonies occupy the shells from Y1. From Y5, workers can add modules. From Y10, placed substrate changes with assumed supply, exposure and scour. Lip cover estimates mean occupation of module rims. Green plots track elevation relative to sea level. Later public works need favourable or constrained conditions. Adverse trials lose the inner banks at Y50.</p><p>Timber spans extend in stages. Two short quay transfers use existing land around navigation gaps. These paths are conceptual and need access and structural review. Outer bed area includes submerged cells. A 4 m water screen with 2 m inner and 4 m outer cells excludes mapped land, pier surfaces and 80 m around sampled ferry tracks. Soundings are regional proxies. Actual depth, currents, salinity, habitat, utilities and navigation permissions need site surveys. No flood reduction is inferred.</p></details>
+<details><summary>Systems and materials</summary><div id="netLayers"></div></details>
+<details id="netSect"><summary>Section</summary><label>Through court<input type="checkbox" checked id="cutRoom"></label><label>Offset<input type="range" id="netCut" value="73.5" min="0" max="100" step=".1"></label><button class="line" id="labSheets">Save section SVG</button></details>
+<details><summary>Quantities and exposure</summary><div id="labMore"></div><button class="line" id="labCSV">Component register ↓</button></details>
+<p>Proposed geometry · preliminary levels. The city base is flat. Use sections for elevations. No certified flood benefit.</p><button class="line" id="openSite">Seaport survey map ↗</button><button hidden id="showForm">Network</button>
+<style>
+#ui #projectCard :is(#netSites,#labCond){width:100%;margin:7px 0;padding:6px;display:block}
+#ui #projectCard #labAge{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:7px 0}
+#ui #projectCard #labAge button{font-size:10px;padding:5px 1px}
+#ui #projectCard .abc button[hidden]{display:none}
+#ui #projectCard #netNote{font-size:12px;line-height:1.4}
+#netSection{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);width:min(58vw,820px);pointer-events:none;box-shadow:0 5px 22px #0002}
+#netSection svg{width:100%;height:auto;display:block}
+#ui:has(#extra[hidden]) #netSection,#ui:has(#projectCard[hidden]) #netSection{display:none}
+</style><div id="metrics"></div></section>
+<section id="cityCard" hidden><h2>City activity</h2><div id="category"></div><label>Demand × D<input id="demand" type="range" min="0" max="1.5" step=".05" value="1"></label><p>Procedural traffic, people and schedules. Open Day for a timed ferry view.</p></section><section id="worldCard" hidden></section><section id="layersCard"  hidden><h2>Scene layers</h2><label>Category<select id="domain"></select></label><label>Lens<select id="lensType"><option>Standard</option><option>Elevation</option><option>Flood</option><option>Exposure hours</option><option>Bathymetry</option><option>Solar</option><option>Wind</option><option>Currents</option><option>Mobility</option><option>Access</option><option>History</option><option>Sediment</option><option>Ecology</option></select></label><p id="meaning"></p>
+<label>Cut section<input type="checkbox" id="cutting"></label><button class="line" id="elevationView">Face section</button><label>Section position<input type="range" id="slice" min="0" max="1" step=".001" value=".5"></label>
+<label>Compare frame<input type="checkbox" id="compare"></label><p>Freeze the left view, then change time, water or year. Keep the same camera.</p>
+<label>Spatial sound<input type="checkbox" id="audio"></label><label>City volume<input id="volume" type="range" min="0" max="1" step=".05" value=".6"></label><label>Water &amp; weather<input id="weatherVol" type="range" min="0" max="1" step=".05" value=".55"></label><label>Spatial annotations<input type="checkbox" id="tagsOn" checked></label><label>Marine chart<input type="checkbox" id="chart"></label><label>Resilience context<input type="checkbox" id="assets"></label><div id="key"></div>
+<p>NOAA chart depth bands · metres<br>Mint &lt;2 · cyan 2–5 · blue 5–10 · navy ≥10. Yellow outlines fairways, coral outlines cable areas. Chart zero unresolved. Never use for navigation.</p>
+<p>City projects are approximate reference points. Boundaries are approximate. History shows the 2017 low-tide line.</p><div id="projects"></div><button class="line" id="bike">Check Citi Bike docks online ↗</button><p id="bikeStatus">Optional GBFS request. Pedestrians and traffic are simulated.</p></section>
+</div>
+<div id="switch" class="row paper"><button id="orbit" class="on">Explore</button><button id="walk">Walk</button></div>
+<div id="selection" hidden class="paper"><button id="dismiss">×</button><div id="detail"></div></div>
+<div id="legend" class="paper" hidden></div><div id="labels"></div><div id="aim" hidden>+</div>
+<div class="paper" id="clockbar">
+<div class="row scen"><b id="scenario">July archive</b><span id="climateInfo"></span><button id="climateToggle">2026</button></div><div id="climateBar" class="row axis" hidden><button id="climateGo" title="Play climate">▶</button> Climate <b id="climateValue"></b><input type="range" id="epoch" min="2026" max="2100" value="2026" step=".01" list="marks"><datalist id="marks"><option value="2026"><option value="2030"><option value="2040"><option value="2050"><option value="2060"><option value="2070"><option value="2080"><option value="2090"><option value="2100"></datalist>2100</div>
+<div id="ageBar" class="row axis" hidden><button id="ageGo" title="Play project">▶</button> FLOAT <b id="ageValue"></b><input type="range" id="projectAge" min="0" max="12" step="1" value="0">Y 100</div><div id="years" hidden></div>
+<div class="row clockrow"><button id="play" aria-label="Play or pause">▶</button><b id="hour"></b><input id="date" type="date" value="2024-07-01"><select id="rate" title="Simulated time per second" aria-label="Simulated time per second"><option value="1">Real time</option><option value="60">1 min/s</option><option value="300">5 min/s</option><option value="600">10 min/s</option><option value="720">12 min/s</option><option value="1200">20 min/s</option><option value="1440">24 min/s</option><option value="1800">30 min/s</option><option value="2160">36 min/s</option><option value="4320">72 min/s</option><option value="-60">−1 min/s</option><option value="-300">−5 min/s</option><option value="-1200">−20 min/s</option></select><button id="now">Now</button><button id="yearToggle">Y 0 ▴</button></div>
+<div id="track"><span id="dawn"></span><span id="dusk"></span><input type="range" min="0" max="1440" step=".1" id="hours" value="840"></div>
+<div id="ticks" class="mono"></div></div>
+
+<div class="brand paper"><div><div class="word">FLOAT</div><div class="subtitle">The Metamorphic Coastline</div></div></div>
+<div id="modes" class="row paper"><button id="prism">Prism</button><button hidden id="collage">Collage</button><button id="quest" title="Enter immersive VR or check Quest connection" style="border-left:1px solid #859691;white-space:nowrap">Enter VR</button><button id="listen" aria-pressed="false" title="Toggle spatial sound">Sound off</button></div>
+<div id="tools" class="row paper"><button id="layers" title="Layers and lenses" data-i="layers"></button><button id="tune" title="Display settings" data-i="sliders"></button><button id="info" title="Source and controls" data-i="info"></button><button id="hide" title="Hide interface (H)" data-i="eye"></button><button id="full" title="Fullscreen" data-i="full"></button></div>
+<div class="paper" id="nav"><button id="probe" title="Probe at centre" data-i="probe"></button><button id="north" data-i="north" title="North up"></button><hr><button id="plus" data-i="plus" title="Zoom in"></button><button id="minus" data-i="minus" title="Zoom out"></button><hr><button id="home" aria-label="Restore city and water (R)" data-i="home" title="Reset view (R)"></button></div>
+<div id="place" class="paper"><small><span id="dot"></span><span id="eyebrow">Manhattan / 01</span></small><button id="loc"><span id="site"></span><span data-i="down"></span></button><div style="position:absolute;right:9px;top:8px" class="row"><button id="prev" data-i="prev" title="Previous viewpoint"></button><button id="next" data-i="next" title="Next viewpoint"></button></div></div>
+<div id="points" class="paper" hidden></div>
+<div id="mapBox" class="paper"><div class="row" style="justify-content:space-between"><small>Lower Manhattan</small><small>↑ N</small></div><canvas id="mini" width="489" height="429" title="Click anywhere to walk · north up"></canvas><span id="coords" class="mono"></span></div>
+<div id="helpbar" class="paper"><span><b>Drag</b> Orbit</span><span><b>Scroll</b> Zoom</span><span><b>Right drag</b> Pan</span><span><b>Double-click</b> Focus</span></div>
+<div id="netSection" hidden></div><div id="lab" class="paper" hidden><small></small><h2>Coastal section</h2><label><b id="waterLabel">Water</b> <input id="level" type="range" min="-1.5" max="4.8" step=".05" value="0"></label><label>Cutaway <input id="cut" type="checkbox"></label><button class="line" id="reef">Inspect cavities ↗</button><button class="line" id="back">← Manhattan</button></div>
+<div id="panel" class="paper" hidden><div class="row" style="justify-content:space-between"><h2 id="ptitle"></h2><button id="close" data-i="x" title="Close"></button></div>
+<div id="settings">
+<div id="scanOpts"><p id="scanText">Afterlight · Street follows a tree-lined path at The Battery.</p><button class="line" id="boardingStudy">Pier 11 · boarding study</button><label>Current trails<input type="checkbox" id="showFlow"></label><label>Movement trails<input type="checkbox" id="showMotion"></label><label>Depression storage · D<input type="checkbox" id="storage"></label><p id="storageNote"></p><label>Spatial probes<input id="scanPins" type="checkbox"></label><label>Local pulse<input id="scanLocal" type="checkbox" checked></label><label>Wind overlay<input id="scanWind" type="checkbox"></label><label hidden id="scanChoice">Preset<select id="spectral"><option value="Classic">Afterlight</option><option value="Surface">Full canopy</option><option value="Original" selected>Mineral survey</option><option>Spectral</option></select></label><label>Adapt while moving<input type="checkbox" id="adapt" checked></label><label>Point density<input id="density" type="range" min="0.15" max="1" step=".05" value="1"></label><label>Point size<input id="size" type="range" min=".4" max="3" step=".1" value="1.02"></label><label>Exposure<input id="light" type="range" min=".25" max="2.5" step=".05" value="1"></label><label>Edge colour<input id="lens" type="range" min="0" max="2" step=".05" value="0"></label><label>Bloom<input type="range" id="bloom" min="0" max="1" step=".05" value=".25"></label><label>Contrast<input id="contrast" type="range" min=".5" max="1.8" step=".05" value="1.1"></label></div>
+<div id="artOpts"><label hidden>Archived preset<select id="printStyle" disabled><option value="World">Symbolic city</option></select></label><label>Graphic planes<input type="checkbox" id="glyphs" checked></label><label hidden>Category key<input type="checkbox" id="key02" checked></label><label>Depression fill · study<input type="checkbox" id="poolInk"></label><label>Halftone panels<input type="checkbox" id="checks" checked></label><label>Colour intensity<input id="sat" type="range" min="0" max="1.7" step=".05" value="1"></label></div>
+<div id="clayOpts"><small>Illustrated materials</small><div id="pigments"><span style="background:#D3E5EB" title="Sky"></span><span style="background:#F5F5F0" title="Architecture"></span><span style="background:#E5EFDC" title="Grassland"></span><span style="background:#BEDACD" title="Intertidal"></span><span style="background:#9CB9AB" title="Vegetation"></span><span style="background:#7E9085" title="Wetland"></span><span style="background:#354D3D" title="Canopy"></span><span style="background:#F5E9B5" title="Sediment"></span><span style="background:#D5C7A4" title="Mineral"></span><span style="background:#D8AC9E" title="Intervention"></span><span style="background:#B64924" title="Activity"></span><span style="background:#7899A2" title="Water"></span></div><p>Source geometry · illustrative windows and planting. Swatches show materials only.</p><button class="line" id="focusMarsh">Marsh detail</button> <button class="line" id="submerged">Below water</button><label>Cast shadows<input id="shade" type="checkbox" checked></label><label>Aerial land-cover tint<input id="photo" type="checkbox" checked></label></div>
+<hr><label>Resolution<select id="quality"><option>Performance</option><option selected>Balanced</option><option>High</option><option>Ultra</option><option>Maximum</option></select></label>
+<label>Orbit automatically<input id="spin" type="checkbox"></label><label>Frame statistics<input id="stats" type="checkbox"></label>
+<label>Buildings<input id="buildings" type="checkbox" checked></label><label>Ground<input id="ground" type="checkbox" checked></label><label>Harbour water<input id="sea" type="checkbox" checked></label>
+<button class="line" id="fly">Tower flyby ▷</button><button class="line" id="save">Save this view ＋</button><button class="line" id="load" hidden>Recall saved view ↗</button><button class="line" id="study">Integrated network ↗</button>
+</div>
+<div id="notes" hidden><small>02 / Water and urban life</small>
+<h3>Manhattan · Blender 2.91</h3><p>844,037 building vertices and five terrain polygons from your file. Choose a location at top left or click the locator to walk. Depth shading marks connected low ground.</p>
+<h3>Position and height</h3><p>Coordinates follow the orbit centre using the Blosm projection. Source terrain is flat. The water plane is illustrative. Depth uses an independent 5 m USGS ground grid and NOAA levels. Source mesh heights and chart depths remain separate. For research only.</p>
+<h3>Display</h3><p>1 Prism · 2 Biosphere</p>
+<h3>Navigation</h3><p>Drag to orbit. Use two fingers to pan or pinch. WASD pans in Explore. In Walk, click the view for mouse look or drag, use WASD and Shift, Esc to release. Double-click to focus. Drag to stop a flyby. Press 1–3 for styles, H to hide, R to reset. Settings include a saved view and automatic orbit.</p>
+<p>Building mesh labelled OSM · © OpenStreetMap contributors. Aerial image from the supplied scene, provenance unconfirmed. Private study.</p><button class="line" id="study2">Integrated network ↗</button></div></div>
+</div><button id="restore" class="paper" title="Show interface (H)" hidden>Show UI</button><span id="stat" hidden></span>
+<script id="urban" type="application/octet-stream"></script><script id="marine" type="application/octet-stream"></script><script id="payload" type="application/octet-stream"></script><script id="aerial" type="application/octet-stream"></script>
+<script>window.onerror=(m)=>{document.querySelector('#boot').hidden=false;document.querySelector('#status').textContent=m};</script><script src="./assets/urban.js"></script><script src="./assets/marine.js"></script><script src="./assets/payload.js"></script><script src="./assets/aerial.js"></script><script src="./assets/float.js"></script></body></html>
