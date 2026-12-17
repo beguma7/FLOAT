@@ -391,4 +391,26 @@ body[data-style] #ui #place #loc #site{flex:1;min-width:0;font-size:14px;line-he
 <p>Building mesh labelled OSM · © OpenStreetMap contributors. Aerial image from the supplied scene, provenance unconfirmed. Private study.</p><button class="line" id="study2">Integrated network ↗</button></div></div>
 </div><button id="restore" class="paper" title="Show interface (H)" hidden>Show UI</button><span id="stat" hidden></span>
 <script id="urban" type="application/octet-stream"></script><script id="marine" type="application/octet-stream"></script><script id="payload" type="application/octet-stream"></script><script id="aerial" type="application/octet-stream"></script>
+<script>
+(function(){
+ const el=id=>document.getElementById(id)
+ function setup(){
+  const pane=el('ear'),sound=el('listen')
+  if(!pane||!sound||!el('street')||!el('audio'))return
+  clearInterval(poll)
+  const box=document.createElement('div')
+  box.innerHTML='<small style="display:block;margin:6px 0;color:inherit">Sound follows your position. The aerial view can be silent.</small><button type="button" style="width:100%;background:#bbdbcd;color:#102827;font-weight:bold;padding:9px">Listen at street level</button>'
+  pane.firstElementChild.after(box)
+  box.querySelector('button').onclick=()=>{
+   if(!el('audio').checked)el('audio').click()
+   el('street').click()
+   pane.hidden=true
+  }
+  sound.addEventListener('click',()=>{if(el('audio').checked&&!window.earSpecies&&!window.measure?.walking)pane.hidden=false})
+  sound.title='Enable sound, then choose Listen at street level'
+ }
+ const poll=setInterval(setup,350)
+ setTimeout(()=>clearInterval(poll),90000)
+})()
+</script>
 <script>window.onerror=(m)=>{document.querySelector('#boot').hidden=false;document.querySelector('#status').textContent=m};</script><script src="./assets/urban.js"></script><script src="./assets/marine.js"></script><script src="./assets/payload.js"></script><script src="./assets/aerial.js"></script><script src="./assets/float.js"></script></body></html>
